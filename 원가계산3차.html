@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>피자 원가 계산기</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  background: #f5f6f8;
+}
+.hidden { display:none; }
+
+.header {
+  padding:16px;
+  background:#fff;
+  font-weight:900;
+  font-size:18px;
+  border-bottom:1px solid #eee;
+}
+
+.menu-list, .calc-wrap {
+  padding:16px;
+}
+
+.menu-card {
+  background:#fff;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  border:1px solid #eee;
+}
+.menu-card:hover { background:#f9fafb; }
+
+.price { font-weight:900; }
+
+.topbar {
+  position:sticky;
+  top:0;
+  background:#fff;
+  z-index:10;
+  border-bottom:1px solid #eee;
+  transition:max-height .3s ease;
+  overflow:hidden;
+}
+.topbar.collapsed { max-height:52px; }
+
+.topbar-inner {
+  padding:12px 16px;
+}
+
+.summary {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-top:10px;
+}
+.summary div {
+  background:#f9fafb;
+  border-radius:10px;
+  padding:10px;
+  font-size:14px;
+}
+.summary strong { font-size:16px; }
+
+.toggle-btn {
+  margin-left:auto;
+  background:#eee;
+  border-radius:999px;
+  padding:6px 12px;
+  font-weight:700;
+  cursor:pointer;
+  border:none;
+}
+
+.option {
+  background:#fff;
+  border-radius:14px;
+  margin-bottom:12px;
+  border:1px solid #eee;
+}
+.option div {
+  padding:14px 16px;
+  border-bottom:1px solid #f0f0f0;
+  display:flex;
+  justify-content:space-between;
+}
+.option div:last-child { border-bottom:none; }
+
+.bottom-btn {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#2ac1bc;
+  color:#fff;
+  font-size:18px;
+  font-weight:900;
+  padding:16px;
+  text-align:center;
+}
+.back-btn {
+  margin-top:10px;
+  display:inline-block;
+  cursor:pointer;
+  color:#2ac1bc;
+  font-weight:800;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 메뉴 선택 화면 -->
+<div id="menuSelect">
+  <div class="header">🍕 메뉴 선택</div>
+  <div class="menu-list">
+    <div class="menu-card" onclick="selectMenu('충성콤비네이션',19900,7489)">
+      <span>충성콤비네이션</span>
+      <span class="price">19,900원</span>
+    </div>
+    <div class="menu-card" onclick="selectMenu('달달고구마',22900,8200)">
+      <span>달달고구마</span>
+      <span class="price">22,900원</span>
+    </div>
+    <div class="menu-card" onclick="selectMenu('반반피자',21900,8600)">
+      <span>반반피자</span>
+      <span class="price">21,900원</span>
+    </div>
+  </div>
+</div>
+
+<!-- 계산 화면 -->
+<div id="calcView" class="hidden">
+
+  <div class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;">
+        <strong id="menuName"></strong>
+        <button class="toggle-btn" onclick="toggleSummary()">계산표</button>
+      </div>
+
+      <div class="summary">
+        <div>판매가<br><strong id="sale">0원</strong></div>
+        <div>원가<br><strong id="cost">0원</strong></div>
+        <div>마진<br><strong id="profit">0원</strong></div>
+        <div>마진율<br><strong id="margin">0%</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-wrap">
+
+    <div class="option">
+      <div onclick="addOption(3000)">치즈 추가 <span>+3,000원</span></div>
+      <div onclick="addOption(2000)">페퍼로니 추가 <span>+2,000원</span></div>
+      <div onclick="addOption(2000)">파인애플 추가 <span>+2,000원</span></div>
+      <div onclick="addOption(1000)">버섯 추가 <span>+1,000원</span></div>
+    </div>
+
+    <div class="back-btn" onclick="goBack()">← 메뉴 다시 선택</div>
+  </div>
+
+  <div class="bottom-btn">담기</div>
+</div>
+
+<script>
+let basePrice = 0;
+let baseCost = 0;
+let optionPrice = 0;
+
+function won(n){ return n.toLocaleString()+'원'; }
+
+function selectMenu(name, price, cost){
+  basePrice = price;
+  baseCost = cost;
+  optionPrice = 0;
+  document.getElementById('menuName').innerText = name;
+  document.getElementById('menuSelect').classList.add('hidden');
+  document.getElementById('calcView').classList.remove('hidden');
+  calc();
+}
+
+function addOption(p){
+  optionPrice += p;
+  calc();
+}
+
+function calc(){
+  const sale = basePrice + optionPrice;
+  const profit = sale - baseCost;
+  const margin = sale ? ((profit/sale)*100).toFixed(1) : 0;
+
+  document.getElementById('sale').innerText = won(sale);
+  document.getElementById('cost').innerText = won(baseCost);
+  document.getElementById('profit').innerText = won(profit);
+  document.getElementById('margin').innerText = margin+'%';
+}
+
+function toggleSummary(){
+  document.getElementById('topbar').classList.toggle('collapsed');
+}
+
+function goBack(){
+  document.getElementById('calcView').classList.add('hidden');
+  document.getElementById('menuSelect').classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
